@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Living Room Arcade: test version</title>
+<style>
+:root { --navy:#0b1a4a; --plate:#17307c; --red:#e0283c; --gold:#ffc62e; --text:#fff; --dim:#c3cdf0; }
+* { box-sizing:border-box; }
+body { margin:0; font:18px/1.5 system-ui, "Segoe UI", Roboto, sans-serif; color:var(--text); background:linear-gradient(160deg, #12297a, var(--navy) 60%) fixed; min-height:100vh; }
+main { max-width:900px; margin:0 auto; padding:24px 20px 48px; }
+h1 { font-size:clamp(28px, 6vw, 46px); font-style:italic; text-transform:uppercase; margin:8px 0 0; line-height:1.1; }
+h1::after { content:""; display:block; width:180px; height:6px; margin-top:10px; background:var(--red); transform:skewX(-20deg); }
+h2 { font-size:22px; margin:0 0 6px; }
+.dim { color:var(--dim); }
+nav { display:flex; gap:8px; justify-content:flex-end; }
+nav button { font:inherit; color:var(--text); background:transparent; border:2px solid #4a63b8; border-radius:6px; padding:8px 14px; min-width:56px; cursor:pointer; }
+nav button[aria-pressed=true] { background:var(--plate); border-color:var(--gold); }
+.cards { display:grid; grid-template-columns:repeat(auto-fit, minmax(270px, 1fr)); gap:18px; margin:24px 0; }
+.card { background:var(--plate); border-radius:10px; padding:20px; display:flex; flex-direction:column; border:3px solid transparent; }
+.card.here { border-color:var(--gold); }
+.card p { margin:0 0 14px; }
+a.get { margin-top:auto; display:block; text-align:center; text-decoration:none; font-weight:700; font-size:22px; color:#fff; background:var(--red); border-radius:8px; padding:16px; }
+a.get:focus, nav button:focus { outline:4px solid var(--gold); outline-offset:3px; }
+section { background:rgba(255,255,255,.07); border-radius:10px; padding:18px 20px; margin:18px 0; }
+ol, ul { margin:8px 0 0; padding-left:24px; } li { margin:6px 0; }
+code { font-size:1.05em; font-weight:700; color:var(--gold); background:rgba(0,0,0,.3); border-radius:4px; padding:2px 8px; overflow-wrap:anywhere; }
+</style>
+</head>
+<body>
+<main>
+<nav aria-label="Language"><button data-l="en">EN</button><button data-l="hr">HR</button><button data-l="de">DE</button></nav>
+<h1>Living Room Arcade</h1>
+<p class="dim"><span data-t="lead"></span> <span id="version"></span></p>
+<div class="cards">
+  <div class="card" id="card-tv"><h2 data-t="tvTitle"></h2><p class="dim" data-t="tvText"></p><a class="get" href="tv.apk" data-t="tvGet"></a></div>
+  <div class="card" id="card-phone"><h2 data-t="phoneTitle"></h2><p class="dim" data-t="phoneText"></p><a class="get" href="phone.apk" data-t="phoneGet"></a></div>
+</div>
+<section><h2 data-t="tvHow"></h2><ol><li data-t="tv1"></li><li><span data-t="tv2"></span> <code id="tvurl"></code></li><li data-t="tv3"></li></ol></section>
+<section><h2 data-t="phoneHow"></h2><ol><li><span data-t="ph1"></span> <code id="url"></code></li><li data-t="ph2"></li><li data-t="ph3"></li></ol></section>
+<section><h2 data-t="playHow"></h2><ol><li data-t="p1"></li><li data-t="p2"></li><li data-t="p3"></li></ol></section>
+<section><h2 data-t="tellHow"></h2><ul><li data-t="t1"></li><li data-t="t2"></li><li data-t="t3"></li></ul></section>
+</main>
+<script>
+const T = {
+en: { lead:"Games you play with your body. The phone's camera sees you, the TV shows the game. Test version",
+ tvTitle:"1. On the TV", tvText:"Android TV or Google TV, Android 8 or newer.", tvGet:"Download for TV",
+ phoneTitle:"2. On the phone", phoneText:"Android phone, Android 8 or newer.", phoneGet:"Download for phone",
+ tvHow:"Installing on the TV", tv1:"On the TV, open the Play Store and install the free app “Downloader” (by AFTVnews).", tv2:"Open Downloader and type this address:", tv3:"Choose Install. If the TV asks, allow Downloader to install unknown apps, then go back and install again.",
+ phoneHow:"Installing on the phone", ph1:"Open this page on the phone:", ph2:"Tap “Download for phone” and open the file. If asked, allow installing from your browser.", ph3:"Open the app and allow the camera.",
+ playHow:"Playing", p1:"TV and phone must be on the same Wi-Fi. Open the app on the TV and scan its QR code with the phone.", p2:"Stand the phone sideways under the TV, with the camera facing the room.", p3:"Stand 2 to 3 metres away. Clear the floor: no loose rugs, no low table, nobody close behind you.",
+ tellHow:"Please tell us", t1:"Your TV and phone model, and which games you played.", t2:"Where you did not know what to do, or the game missed your move.", t3:"Any stutter or crash: which game, and what happened just before." },
+hr: { lead:"Igre koje igraš tijelom. Kamera mobitela te vidi, TV prikazuje igru. Testna verzija",
+ tvTitle:"1. Na TV-u", tvText:"Android TV ili Google TV, Android 8 ili noviji.", tvGet:"Preuzmi za TV",
+ phoneTitle:"2. Na mobitelu", phoneText:"Android mobitel, Android 8 ili noviji.", phoneGet:"Preuzmi za mobitel",
+ tvHow:"Instalacija na TV", tv1:"Na TV-u otvori Trgovinu Play i instaliraj besplatnu aplikaciju „Downloader” (AFTVnews).", tv2:"Otvori Downloader i upiši ovu adresu:", tv3:"Odaberi instalaciju. Ako TV pita, dopusti Downloaderu instaliranje nepoznatih aplikacija, vrati se i instaliraj ponovno.",
+ phoneHow:"Instalacija na mobitel", ph1:"Otvori ovu stranicu na mobitelu:", ph2:"Dodirni „Preuzmi za mobitel” i otvori datoteku. Ako pita, dopusti instaliranje iz preglednika.", ph3:"Otvori aplikaciju i dopusti kameru.",
+ playHow:"Igranje", p1:"TV i mobitel moraju biti na istoj Wi-Fi mreži. Otvori aplikaciju na TV-u i mobitelom skeniraj QR kod.", p2:"Postavi mobitel vodoravno ispod TV-a, s kamerom prema sobi.", p3:"Stani 2 do 3 metra dalje. Oslobodi pod: bez tepiha koji kliže, bez niskog stolića, nitko blizu iza tebe.",
+ tellHow:"Javi nam", t1:"Model TV-a i mobitela te koje si igre igrao ili igrala.", t2:"Gdje nije bilo jasno što treba raditi ili igra nije vidjela tvoj pokret.", t3:"Trzanje ili rušenje: koja igra i što se dogodilo neposredno prije." },
+de: { lead:"Spiele, die du mit dem Körper spielst. Die Handykamera sieht dich, der Fernseher zeigt das Spiel. Testversion",
+ tvTitle:"1. Am Fernseher", tvText:"Android TV oder Google TV, ab Android 8.", tvGet:"Für TV laden",
+ phoneTitle:"2. Am Handy", phoneText:"Android-Handy, ab Android 8.", phoneGet:"Fürs Handy laden",
+ tvHow:"Installation am Fernseher", tv1:"Öffne am Fernseher den Play Store und installiere die kostenlose App „Downloader“ (von AFTVnews).", tv2:"Öffne Downloader und gib diese Adresse ein:", tv3:"Wähle Installieren. Falls der Fernseher fragt, erlaube Downloader das Installieren unbekannter Apps, geh zurück und installiere noch einmal.",
+ phoneHow:"Installation am Handy", ph1:"Öffne diese Seite am Handy:", ph2:"Tippe auf „Fürs Handy laden“ und öffne die Datei. Falls gefragt, erlaube das Installieren aus dem Browser.", ph3:"Öffne die App und erlaube die Kamera.",
+ playHow:"Spielen", p1:"Fernseher und Handy müssen im selben WLAN sein. Öffne die App am Fernseher und scanne den QR-Code mit dem Handy.", p2:"Stell das Handy quer unter den Fernseher, die Kamera zum Raum.", p3:"Stell dich 2 bis 3 Meter davor. Mach den Boden frei: keine rutschenden Teppiche, kein niedriger Tisch, niemand dicht hinter dir.",
+ tellHow:"Bitte sag uns", t1:"Welcher Fernseher, welches Handy und welche Spiele du gespielt hast.", t2:"Wo du nicht wusstest, was zu tun ist, oder das Spiel deine Bewegung verpasst hat.", t3:"Ruckeln oder Absturz: welches Spiel und was kurz davor passiert ist." }
+};
+function show(l) {
+  document.documentElement.lang = l;
+  document.querySelectorAll("[data-t]").forEach(e => e.textContent = T[l][e.dataset.t]);
+  document.querySelectorAll("nav button").forEach(b => b.setAttribute("aria-pressed", b.dataset.l === l));
+}
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => show(b.dataset.l));
+const want = (navigator.language || "en").slice(0, 2).toLowerCase();
+show(T[want] ? want : ["bs", "sr"].includes(want) ? "hr" : "en");
+const base = location.host + location.pathname.replace(/index\.html$/, "");
+document.getElementById("url").textContent = base;
+document.getElementById("tvurl").textContent = base + "tv.apk";
+const ua = navigator.userAgent, tv = /TV|AFT|BRAVIA/i.test(ua) || (/Android/.test(ua) && !/Mobile/.test(ua));
+if (/Android/.test(ua)) document.getElementById(tv ? "card-tv" : "card-phone").classList.add("here");
+fetch("version.json", { cache:"no-store" }).then(r => r.json()).then(v => document.getElementById("version").textContent = v.version + " (" + v.date + ")").catch(() => {});
+</script>
+</body>
+</html>
