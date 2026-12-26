@@ -1,0 +1,26 @@
+# Joins the uploaded pieces of the two apps, checks them, and puts them on the download page.
+name: publish
+on: workflow_dispatch
+permissions: { contents: read, pages: write, id-token: write }
+concurrency: { group: pages, cancel-in-progress: true }
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: "${{ steps.deploy.outputs.page_url }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          set -e
+          mkdir out parts
+          cp index.html version.json robots.txt out/
+          for app in tv phone; do
+            sha=$(jq -r ".${app}Sha" version.json)
+            gh release download test --repo "$GITHUB_REPOSITORY" --pattern "$app-${sha:0:8}-*" --dir parts
+            cat $(ls parts/$app-${sha:0:8}-* | sort) > out/$app.apk
+            echo "$sha  out/$app.apk" | sha256sum -c
+          done
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: out }
+      - id: deploy
+        uses: actions/deploy-pages@v4
